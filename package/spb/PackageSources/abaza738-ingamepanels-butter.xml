@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="Windows-1252"?>
 <SimBase.Document Type="InGamePanels" version="1,0">
   <Filename>abaza738-ingamepanels-butter.spb</Filename>
-  <InGamePanels.InGamePanelDefinition id="PANEL_BUTTER" Name="Butter" url="html_ui/InGamePanels/Butter/Butter.html" resizeDirections="Both" minWidth="22" minHeight="20" defaultWidth="30" defaultHeight="70" defaultTop="10" defaultRight="2" icon="ICON_TOOLBAR_BUTTER" buttonVisible="true">
+  <InGamePanels.InGamePanelDefinition id="PANEL_BUTTER" Name="Butter" url="html_ui/InGamePanels/Butter/Butter.html" resizeDirections="Both" minWidth="22" minHeight="20" defaultWidth="30" defaultHeight="70" defaultTop="10" defaultLeft="2" icon="ICON_TOOLBAR_BUTTER" buttonVisible="true">
   </InGamePanels.InGamePanelDefinition>
 </SimBase.Document>
