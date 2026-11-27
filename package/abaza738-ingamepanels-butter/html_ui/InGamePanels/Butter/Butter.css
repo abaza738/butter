@@ -1,0 +1,118 @@
+/* Tokens: every colour, size and duration the panel uses. Coherent GT has no
+   flex gap and no grid, so spacing is margins throughout. */
+:root {
+  /* Near-solid fill so text reads over any scenery; no blur (the sim re-rasterises it every frame). */
+  --b-bg: rgba(16, 19, 23, 0.95);
+  --b-ink: #f1f3f5;
+  --b-ink-2: #9aa5b0;          /* labels, secondary facts */
+  --b-ink-3: #6b7580;          /* group titles, housekeeping */
+  --b-rule: rgba(255, 255, 255, 0.08);
+  --b-surface: rgba(255, 255, 255, 0.05);   /* hero card, segmented track */
+  --b-raised: rgba(255, 255, 255, 0.12);    /* selected tab tile, hovered row */
+  /* Accent means "where the wheels met the runway": touchdown mark and roll-out only. */
+  --b-accent: #f5c84c;
+  --b-accent-2: rgba(245, 200, 76, 0.55);
+  --b-runway: #2d333a;
+  --b-runway-mark: #cfd5db;
+
+  --b-text: 1.05em;            /* interface text */
+  --b-small: 0.82em;
+  --b-hero: 2.6em;
+  --b-gap: 0.9em;
+  --b-r-tile: 0.4em;           /* tab tile, rows */
+  --b-pad-track: 0.2em;
+  --b-r-track: 0.6em;          /* = tile + track padding (concentric) */
+  --b-r-card: 0.6em;
+  --b-fast: 120ms;
+}
+
+/* Fill goes on the sim's frame, not #butter: the frame can be taller than our content box. */
+#butter-panel { width: 100%; height: 100%; background: var(--b-bg); }
+/* The sim's frame (ingameUi template) leaves its content box unbounded with content-fit="false",
+   so nothing inside could scroll. Chain flex columns down to #butter so .view gets a real height. */
+#butter-panel, #butter-panel .ingameUiContent, #butter-panel .ingameUiWrapper {
+  display: flex; flex-direction: column;
+}
+#butter-panel .ingameUiContent, #butter-panel .ingameUiWrapper { flex: 1 1 auto; min-height: 0; }
+#butter {
+  display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; box-sizing: border-box;
+  padding: var(--b-gap) calc(var(--b-gap) * 1.2);
+  color: var(--b-ink); font-size: var(--b-text);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.hidden { display: none !important; }
+.muted { color: var(--b-ink-2); }
+
+/* Segmented track: both choices the same weight so the selection never shifts them. */
+#tabs { display: flex; flex: none; margin-bottom: var(--b-gap); padding: var(--b-pad-track);
+  background: var(--b-surface); border-radius: var(--b-r-track); }
+.tab { flex: 1; padding: 0.4em 0.8em; text-align: center; cursor: pointer; color: var(--b-ink-2);
+  border-radius: var(--b-r-tile); font-weight: 500; transition: background-color var(--b-fast), color var(--b-fast); }
+.tab:hover { color: var(--b-ink); }
+.tab.active { color: var(--b-ink); background: var(--b-raised); }
+
+/* The view scrolls inside the panel, so a small panel never cuts content off. */
+.view { flex: 1; min-height: 0; overflow-y: auto; }
+#empty { padding: 2em 0; text-align: center; }
+
+/* Where and when, then the two numbers the pilot opened the panel for. */
+#where { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
+#where .place { font-size: 1.25em; font-weight: 600; margin-right: 0.8em; }
+#where .when { color: var(--b-ink-2); }
+#aircraft { color: var(--b-ink-2); margin: 0.15em 0 var(--b-gap); }
+
+#hero { display: flex; flex-wrap: wrap; padding: 0.7em 1em; margin-bottom: var(--b-gap);
+  background: var(--b-surface); border-radius: var(--b-r-card); }
+.stat { flex: none; margin-right: 1.4em; }
+#hero .note { flex: 1 1 100%; margin-top: 0.35em; color: var(--b-ink-2); }
+.stat .label { font-size: var(--b-small); color: var(--b-ink-2); }
+.stat .value { font-size: var(--b-hero); font-weight: 500; line-height: 1.05; }
+.stat .unit { font-size: 0.4em; margin-left: 0.2em; color: var(--b-ink-2); font-weight: 400; }
+
+/* Runway beside the figures when there is room, above them when the panel is narrow. */
+#body { display: flex; flex-wrap: wrap; align-items: flex-start; }
+#runway { flex: none; margin: 0 1.2em var(--b-gap) 0; }
+#figures { flex: 1 1 10em; min-width: 10em; }
+.group { margin-bottom: var(--b-gap); }
+.group-title { font-size: var(--b-small); font-weight: 600; color: var(--b-ink-3); margin-bottom: 0.15em; }
+.row { display: flex; justify-content: space-between; padding: 0.28em 0; border-bottom: 1px solid var(--b-rule); }
+.row:last-child { border-bottom: none; }
+.row .k { color: var(--b-ink-2); margin-right: 1em; }
+
+/* Contacts: a fixed column per figure so the numbers line up down the table. */
+#contacts .row { align-items: baseline; }
+#contacts .row .k { flex: 1; white-space: nowrap; }
+#contacts .row .k .sub { display: block; font-size: var(--b-small); color: var(--b-ink-3); }
+#contacts .row .c { width: 4.6em; text-align: right; }
+
+/* History: place and the two numbers on the first line, the rest quieter below. */
+#history-list .item { display: flex; padding: 0.5em 0.6em; margin: 0 -0.6em; cursor: pointer;
+  border-radius: var(--b-r-tile); border-bottom: 1px solid var(--b-rule);
+  transition: background-color var(--b-fast); }
+#history-list .item:hover, #history-list .item.on { background: var(--b-raised); border-bottom-color: transparent; }
+#history-list .item:active { transform: scale(0.99); }
+#history-list .main { flex: 1; min-width: 0; }
+#history-list .place { font-weight: 600; }
+#history-list .sub { font-size: var(--b-small); color: var(--b-ink-2); margin-top: 0.15em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#history-list .nums { flex: none; text-align: right; margin-left: 1em; }
+#history-list .nums .sub { text-align: right; }
+#history-list .num { display: inline-block; width: 4.6em; }
+#history-list .empty { padding: 2em 0; text-align: center; color: var(--b-ink-2); cursor: default; border: none; }
+
+.button { margin-top: var(--b-gap); padding: 0.5em; text-align: center; cursor: pointer; font-weight: 500;
+  background: var(--b-surface); border-radius: var(--b-r-tile); transition: background-color var(--b-fast); }
+.button:hover { background: var(--b-raised); }
+.button:active { transform: scale(0.97); }
+
+#footer { font-size: var(--b-small); color: var(--b-ink-3); margin-top: var(--b-gap); word-break: break-all; }
+
+/* Runway drawing (render.js). */
+#runway .rw { fill: var(--b-runway); }
+#runway .rw-centre { stroke: var(--b-runway-mark); stroke-width: 1; stroke-dasharray: 6, 6; opacity: 0.6; }
+#runway .rw-threshold { stroke: var(--b-runway-mark); stroke-width: 2; }
+#runway .rw-label { fill: var(--b-ink-2); font-size: 11px; font-weight: 600; }
+#runway .rollout { stroke: var(--b-accent-2); stroke-width: 2; }
+#runway .rollout-end { fill: var(--b-accent-2); }
+#runway .contact { fill: var(--b-accent); stroke: var(--b-bg); stroke-width: 2; }
+#runway .contact.bounce { fill: none; stroke: var(--b-accent); stroke-width: 1.5; }

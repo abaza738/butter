@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Cache-control" content="NO-CACHE">
+  <link rel="stylesheet" href="/SCSS/common.css" />
+  <link rel="stylesheet" href="Butter.css" />
+  <script type="text/javascript" src="/JS/coherent.js"></script>
+  <script type="text/javascript" src="/JS/common.js"></script>
+  <script type="text/javascript" src="/JS/dataStorage.js"></script>
+  <script type="text/javascript" src="/JS/buttons.js"></script>
+  <script type="text/javascript" src="/JS/simvar.js"></script>
+  <script type="text/javascript" src="/JS/Inputs.js"></script>
+  <script type="text/javascript" src="/JS/Services/ToolBarPanels.js"></script>
+  <!-- Defines icon-button, which the frame header uses for its minimise/pin/close controls. -->
+  <link rel="import" href="/templates/NewPushButton/NewPushButton.html" />
+  <link rel="import" href="/templates/ingameUi/ingameUi.html" />
+  <link rel="import" href="/templates/ingameUiHeader/ingameUiHeader.html" />
+  <script type="text/javascript" src="render.js"></script>
+  <script type="text/javascript" src="Butter.js"></script>
+</head>
+<body class="border-box">
+  <ingamepanel-butter>
+    <ingame-ui id="butter-panel" panel-id="PANEL_BUTTER" title="Butter" class="ingameUiFrame panelInvisible"
+               content-fit="false" min-width="30" min-height="40" resize="both">
+      <div id="butter">
+        <div id="tabs">
+          <div class="tab active" data-view="last">Last landing</div>
+          <div class="tab" data-view="history">History</div>
+        </div>
+        <div id="view-last" class="view">
+          <div id="empty" class="muted">No landings yet. Fly one.</div>
+          <div id="detail" class="hidden">
+            <div id="where"><span id="d-place" class="place"></span><span id="d-when" class="when"></span></div>
+            <div id="aircraft"></div>
+            <div id="hero">
+              <div class="stat"><div class="label">Touchdown rate</div><div class="value"><span id="d-rate"></span><span class="unit">fpm</span></div></div>
+              <div class="stat"><div class="label">Peak G</div><div class="value"><span id="d-g"></span><span class="unit">G</span></div></div>
+              <div id="d-bounces" class="note"></div>
+            </div>
+            <div id="body">
+              <svg id="runway" width="80" height="256" viewBox="0 0 100 320"></svg>
+              <div id="figures"></div>
+            </div>
+            <div id="contacts"></div>
+          </div>
+        </div>
+        <div id="view-history" class="view hidden">
+          <div id="history-list"></div>
+          <div id="history-more" class="button hidden">Older landings</div>
+          <div id="footer">Saved in the sim's WASM\MSFS2020\abaza738-ingamepanels-butter\work\landings.jsonl</div>
+        </div>
+      </div>
+    </ingame-ui>
+  </ingamepanel-butter>
+</body>
+</html>
