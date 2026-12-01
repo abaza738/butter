@@ -5,12 +5,29 @@ var ButterRender = (function () {
     return String(s === null || s === undefined ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  // Records are stored in fpm, kt, ft and kg; the user picks what is shown.
+  // [factor from the stored unit, decimals]
+  var UNITS = {
+    vs: { label: 'Vertical speed', options: { fpm: [1, 0], 'm/s': [0.00508, 1] } },
+    speed: { label: 'Speed', options: { kt: [1, 0], 'km/h': [1.852, 0], mph: [1.150779, 0] } },
+    dist: { label: 'Distance', options: { ft: [1, 0], m: [0.3048, 0] } },
+    weight: { label: 'Weight', options: { kg: [1, 0], lb: [2.204623, 0] } }
+  };
+  var units = { vs: 'fpm', speed: 'kt', dist: 'ft', weight: 'kg' };
+  function setUnits(u) {
+    for (var k in units) if (u && Object.prototype.hasOwnProperty.call(UNITS[k].options, u[k])) units[k] = u[k];
+    return units;
+  }
+  function conv(kind, v) { return v === null || v === undefined ? v : v * UNITS[kind].options[units[kind]][0]; }
+  // "142 fpm", in the chosen unit.
+  function q(kind, v) { return n(conv(kind, v), UNITS[kind].options[units[kind]][1]) + ' ' + units[kind]; }
+
   function n(v, digits) { return v === null || v === undefined ? '–' : Number(v).toFixed(digits || 0); }
-  function signed(v, pos, neg, unit) {
+  function signed(v, pos, neg, unit, digits) {
     if (v === null || v === undefined) return '–';
-    var r = Math.round(v);
+    var r = Number(v.toFixed(digits || 0));
     if (r === 0) return '0' + unit;
-    return Math.abs(r) + unit + ' ' + (r > 0 ? pos : neg);
+    return Math.abs(r).toFixed(digits || 0) + unit + ' ' + (r > 0 ? pos : neg);
   }
 
   function worst(l) {
@@ -44,17 +61,18 @@ var ButterRender = (function () {
       row('Bank', signed(c.bank_deg, 'right', 'left', '°')) +
       row('Crab', signed(c.crab_deg, 'right', 'left', '°'));
     var tail = c.headwind_kt < 0;
-    var spd = row('Airspeed', n(c.ias_kt) + ' kt') +
-      row('Ground speed', n(c.gs_kt) + ' kt') +
-      row(tail ? 'Tailwind' : 'Headwind', n(tail ? -c.headwind_kt : c.headwind_kt) + ' kt') +
-      row('Crosswind', signed(c.crosswind_kt, 'from right', 'from left', ' kt'));
+    var spd = row('Airspeed', q('speed', c.ias_kt)) +
+      row('Ground speed', q('speed', c.gs_kt)) +
+      row(tail ? 'Tailwind' : 'Headwind', q('speed', tail ? -c.headwind_kt : c.headwind_kt)) +
+      row('Crosswind', signed(conv('speed', c.crosswind_kt), 'from right', 'from left', ' ' + units.speed));
     var rw = '';
     if (c.past_threshold_ft !== null && c.past_threshold_ft !== undefined) {
-      rw += row('Past threshold', n(c.past_threshold_ft) + ' ft');
-      rw += row('Centreline', signed(c.centreline_offset_ft, 'right', 'left', ' ft'));
+      rw += row('Past threshold', q('dist', c.past_threshold_ft));
+      rw += row('Centreline', signed(conv('dist', c.centreline_offset_ft), 'right', 'left', ' ' + units.dist,
+        units.dist === 'm' ? 1 : 0));  // offsets are small; whole metres would round most to 0
     }
-    rw += row(l.touch_and_go ? 'Touch-and-go' : 'Roll-out', l.touch_and_go ? 'yes' : n(l.rollout_ft) + ' ft');
-    var ac = row('Weight', n(l.weight_kg) + ' kg') +
+    rw += row(l.touch_and_go ? 'Touch-and-go' : 'Roll-out', l.touch_and_go ? 'yes' : q('dist', l.rollout_ft));
+    var ac = row('Weight', q('weight', l.weight_kg)) +
       row('Flaps', l.flaps_handle ? n(l.flaps_handle.index) + ' of ' + n(l.flaps_handle.positions) : '–');
     return group('Attitude', att) + group('Speed and wind', spd) + group('On the runway', rw) + group('Aircraft', ac);
   }
@@ -66,7 +84,7 @@ var ButterRender = (function () {
       var c = l.contacts[i];
       var air = c.air_before_s === null ? '' : '<span class="sub">after ' + n(c.air_before_s, 1) + ' s in the air</span>';
       h += '<div class="row"><span class="k">' + (i === 0 ? 'Touchdown' : 'Bounce ' + i) + air + '</span>' +
-        '<span class="c">' + n(c.rate_fpm) + ' fpm</span><span class="c">' + n(c.g, 2) + ' G</span></div>';
+        '<span class="c">' + q('vs', c.rate_fpm) + '</span><span class="c">' + n(c.g, 2) + ' G</span></div>';
     }
     return group('Contacts', h);
   }
@@ -110,21 +128,30 @@ var ButterRender = (function () {
     var sub = esc(l.aircraft && l.aircraft.title);
     return '<div class="item' + (on ? ' on' : '') + '" data-index="' + index + '">' +
       '<div class="main"><div class="place">' + place(l) + '</div><div class="sub">' + when(l) + (sub ? ' · ' + sub : '') + '</div></div>' +
-      '<div class="nums"><div><span class="num">' + Math.round(w.rate) + ' fpm</span><span class="num">' + w.g.toFixed(2) + ' G</span></div>' +
+      '<div class="nums"><div><span class="num">' + q('vs', w.rate) + '</span><span class="num">' + w.g.toFixed(2) + ' G</span></div>' +
       '<div class="sub">' + (w.bounces ? 'bounced ×' + w.bounces : '') + '</div></div></div>';
   }
 
   // The touchdown pop-up (strip.js in the toolbar view): {"g","rate_fpm","bounces"}.
   function stripText(d) {
-    var t = Number(d.g).toFixed(2) + ' G  ·  ' + Math.round(d.rate_fpm) + ' fpm';
+    var t = Number(d.g).toFixed(2) + ' G  ·  ' + q('vs', d.rate_fpm);
     if (d.bounces > 0) t += '  ·  bounced ×' + d.bounces;
     return t;
+  }
+
+  // Key in the sim's store (dataStorage.js), shared by the panel and the toolbar pop-up.
+  // Callers read and write it; this file only parses.
+  var UNITS_KEY = 'BUTTER_UNITS';
+  function setUnitsJson(s) {
+    try { setUnits(JSON.parse(s || '{}')); } catch (e) { console.error('[Butter] units: ' + e); }
+    return units;
   }
 
   // CommBus payloads can carry a trailing NUL.
   function parse(raw) { return JSON.parse(String(raw).replace(/\0+$/, '')); }
 
   return {
+    UNITS: UNITS, units: units, UNITS_KEY: UNITS_KEY, setUnits: setUnits, setUnitsJson: setUnitsJson, conv: conv,
     worst: worst, when: when, place: place, figures: figures, contacts: contacts,
     runway: runway, historyItem: historyItem, stripText: stripText, parse: parse
   };

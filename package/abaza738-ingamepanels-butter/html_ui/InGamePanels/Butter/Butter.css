@@ -43,13 +43,16 @@
 .hidden { display: none !important; }
 .muted { color: var(--b-ink-2); }
 
-/* Segmented track: both choices the same weight so the selection never shifts them. */
-#tabs { display: flex; flex: none; margin-bottom: var(--b-gap); padding: var(--b-pad-track);
+/* Segmented track (tabs, unit choices): every choice the same weight so the selection never shifts them. */
+.track { display: flex; flex: none; padding: var(--b-pad-track);
   background: var(--b-surface); border-radius: var(--b-r-track); }
-.tab { flex: 1; padding: 0.4em 0.8em; text-align: center; cursor: pointer; color: var(--b-ink-2);
+.choice { padding: 0.4em 0.8em; text-align: center; cursor: pointer; color: var(--b-ink-2);
   border-radius: var(--b-r-tile); font-weight: 500; transition: background-color var(--b-fast), color var(--b-fast); }
-.tab:hover { color: var(--b-ink); }
-.tab.active { color: var(--b-ink); background: var(--b-raised); }
+.choice:hover { color: var(--b-ink); }
+.choice:active { transform: scale(0.97); }
+.choice.active { color: var(--b-ink); background: var(--b-raised); }
+#tabs { margin-bottom: var(--b-gap); }
+#tabs .choice { flex: 1; }
 
 /* The view scrolls inside the panel, so a small panel never cuts content off. */
 .view { flex: 1; min-height: 0; overflow-y: auto; }
@@ -105,6 +108,14 @@
   background: var(--b-surface); border-radius: var(--b-r-tile); transition: background-color var(--b-fast); }
 .button:hover { background: var(--b-raised); }
 .button:active { transform: scale(0.97); }
+
+/* Settings: one surface per group, items split by rules. */
+.list { background: var(--b-surface); border-radius: var(--b-r-card); padding: 0 0.8em; }
+.setting { display: flex; align-items: center; justify-content: space-between; padding: 0.5em 0;
+  border-bottom: 1px solid var(--b-rule); }
+.setting:last-child { border-bottom: none; }
+.setting .k { color: var(--b-ink-2); margin-right: 1em; }
+.setting .choice { min-width: 2.6em; padding: 0.25em 0.6em; }
 
 #footer { font-size: var(--b-small); color: var(--b-ink-3); margin-top: var(--b-gap); word-break: break-all; }
 

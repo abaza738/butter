@@ -8,6 +8,7 @@ Landing monitor for Microsoft Flight Simulator 2024.
 - Shows touchdown rate and G in a pop-up right after touchdown
 - Toolbar panel with the runway, touchdown point, attitude, speeds, wind and bounces
 - Full landing history
+- Choice of units for vertical speed, speed, distance and weight
 
 ## Installation
 

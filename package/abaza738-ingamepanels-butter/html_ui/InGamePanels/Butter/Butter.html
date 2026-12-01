@@ -24,9 +24,10 @@
     <ingame-ui id="butter-panel" panel-id="PANEL_BUTTER" title="Butter" class="ingameUiFrame panelInvisible"
                content-fit="false" min-width="30" min-height="40" resize="both">
       <div id="butter">
-        <div id="tabs">
-          <div class="tab active" data-view="last">Last landing</div>
-          <div class="tab" data-view="history">History</div>
+        <div id="tabs" class="track">
+          <div class="tab choice active" data-view="last">Last landing</div>
+          <div class="tab choice" data-view="history">History</div>
+          <div class="tab choice" data-view="settings">Settings</div>
         </div>
         <div id="view-last" class="view">
           <div id="empty" class="muted">No landings yet. Fly one.</div>
@@ -34,7 +35,7 @@
             <div id="where"><span id="d-place" class="place"></span><span id="d-when" class="when"></span></div>
             <div id="aircraft"></div>
             <div id="hero">
-              <div class="stat"><div class="label">Touchdown rate</div><div class="value"><span id="d-rate"></span><span class="unit">fpm</span></div></div>
+              <div class="stat"><div class="label">Touchdown rate</div><div class="value"><span id="d-rate"></span><span id="d-rate-unit" class="unit"></span></div></div>
               <div class="stat"><div class="label">Peak G</div><div class="value"><span id="d-g"></span><span class="unit">G</span></div></div>
               <div id="d-bounces" class="note"></div>
             </div>
@@ -49,6 +50,10 @@
           <div id="history-list"></div>
           <div id="history-more" class="button hidden">Older landings</div>
           <div id="footer">Saved in the sim's WASM\MSFS2020\abaza738-ingamepanels-butter\work\landings.jsonl</div>
+        </div>
+        <div id="view-settings" class="view hidden">
+          <div class="group-title">Units</div>
+          <div id="units" class="list"></div>
         </div>
       </div>
     </ingame-ui>

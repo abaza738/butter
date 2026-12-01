@@ -11,6 +11,8 @@
 
   function show(raw) {
     try {
+      // Read each time so a unit changed in the panel applies to the next landing.
+      if (typeof GetStoredData === 'function') ButterRender.setUnitsJson(GetStoredData(ButterRender.UNITS_KEY));
       Coherent.trigger('HIDE_TOOLTIP', NAME);
       // ponytail: position units unverified; 490,90 lands top-left in 2024, tune if wanted.
       Coherent.trigger('SHOW_TOOLTIP', NAME, ButterRender.stripText(ButterRender.parse(raw)), 490, 90, SHOW_MS);
@@ -39,7 +41,7 @@
   if (typeof RegisterViewListener === 'undefined') need.push('/JS/common.js');
   if (typeof ButterRender === 'undefined') need.push('/InGamePanels/Butter/render.js');
   (function next() {
-    if (!need.length) return start();
+    if (!need.length) return storage();
     var s = document.createElement('script');
     s.type = 'text/javascript';
     s.src = need.shift();
@@ -47,4 +49,22 @@
     s.onerror = function () { console.error('[Butter] failed to load ' + s.src); };
     document.head.appendChild(s);
   })();
+
+  // Unit choice from the panel. Optional: if it fails, the pop-up still shows, in default units.
+  function storage() {
+    if (typeof GetStoredData === 'function') return start();
+    var s = document.createElement('script');
+    s.type = 'text/javascript';
+    s.src = '/JS/dataStorage.js';
+    s.onload = function () {
+      // Same late-load trap as COMM_BUS above: its listener would wait for ON_VIEW_LOADED forever.
+      try {
+        if (Coherent.isViewLoaded !== true)
+          Coherent.trigger('ADD_VIEW_LISTENER', 'JS_LISTENER_DATASTORAGE', window.location.pathname);
+      } catch (e) { console.error('[Butter] storage listener failed: ' + e); }
+      start();
+    };
+    s.onerror = function () { console.error('[Butter] failed to load ' + s.src); start(); };
+    document.head.appendChild(s);
+  }
 })();

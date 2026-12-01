@@ -33,6 +33,31 @@ class IngamePanelButter extends TemplateElement {
       self.renderHistory();
       self.showView('last');
     });
+    var loadUnits = function () {
+      if (typeof GetStoredData === 'function') ButterRender.setUnitsJson(GetStoredData(ButterRender.UNITS_KEY));
+    };
+    loadUnits();
+    this.renderSettings();
+    // The sim's store may attach after this runs.
+    document.addEventListener('dataStorageReady', function () {
+      loadUnits();
+      self.renderSettings();
+      self.renderDetail();
+      self.renderHistory();
+    });
+    // Saves on click; no Save button for a choice.
+    this.$('units').addEventListener('click', function (e) {
+      var el = e.target;
+      if (!el.getAttribute('data-unit')) return;
+      var u = {};
+      u[el.getAttribute('data-kind')] = el.getAttribute('data-unit');
+      ButterRender.setUnits(u);
+      self.renderSettings();
+      self.renderDetail();
+      self.renderHistory();
+      try { SetStoredData(ButterRender.UNITS_KEY, JSON.stringify(ButterRender.units)); }
+      catch (err) { console.error('[Butter] units not saved: ' + err); }
+    });
     this.$('history-more').addEventListener('click', function () { self.requestHistory(self.history.length); });
 
     this.bus = RegisterViewListener('JS_LISTENER_COMM_BUS', function () {
@@ -78,6 +103,7 @@ class IngamePanelButter extends TemplateElement {
     for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-view') === name);
     this.$('view-last').classList.toggle('hidden', name !== 'last');
     this.$('view-history').classList.toggle('hidden', name !== 'history');
+    this.$('view-settings').classList.toggle('hidden', name !== 'settings');
   }
 
   renderDetail() {
@@ -87,7 +113,9 @@ class IngamePanelButter extends TemplateElement {
     if (!l) return;
     var w = ButterRender.worst(l);
     this.$('d-g').textContent = w.g.toFixed(2);
-    this.$('d-rate').textContent = Math.round(w.rate);
+    var vs = ButterRender.units.vs;
+    this.$('d-rate').textContent = ButterRender.conv('vs', w.rate).toFixed(ButterRender.UNITS.vs.options[vs][1]);
+    this.$('d-rate-unit').textContent = vs;
     // Worst contact leads; the bounce count says why it may not be the first.
     this.$('d-bounces').textContent = w.bounces ? 'Bounced ×' + w.bounces + ', worst contact shown' : '';
     this.$('d-bounces').classList.toggle('hidden', !w.bounces);
@@ -99,6 +127,18 @@ class IngamePanelButter extends TemplateElement {
     svg.classList.toggle('hidden', !l.runway);
     this.$('figures').innerHTML = ButterRender.figures(l);
     this.$('contacts').innerHTML = ButterRender.contacts(l);
+  }
+
+  renderSettings() {
+    var U = ButterRender.UNITS, cur = ButterRender.units, h = '';
+    for (var k in U) {
+      h += '<div class="setting"><span class="k">' + U[k].label + '</span><div class="track">';
+      for (var o in U[k].options) {
+        h += '<div class="choice' + (cur[k] === o ? ' active' : '') + '" data-kind="' + k + '" data-unit="' + o + '">' + o + '</div>';
+      }
+      h += '</div></div>';
+    }
+    this.$('units').innerHTML = h;
   }
 
   renderHistory() {
