@@ -132,11 +132,13 @@ var ButterRender = (function () {
       '<div class="sub">' + (w.bounces ? 'bounced ×' + w.bounces : '') + '</div></div></div>';
   }
 
-  // The touchdown pop-up (strip.js in the toolbar view): {"g","rate_fpm","bounces"}.
-  function stripText(d) {
-    var t = Number(d.g).toFixed(2) + ' G  ·  ' + q('vs', d.rate_fpm);
-    if (d.bounces > 0) t += '  ·  bounced ×' + d.bounces;
-    return t;
+  // The touchdown pop-up (strip.js in the toolbar view, styled by popup.css): {"g","rate_fpm","bounces"}.
+  function popupHtml(d) {
+    var b = +d.bounces || 0;
+    var sub = n(d.g, 2) + ' G' + (b > 0 ? '<span class="dot">&middot;</span>Bounced ' + (b === 1 ? 'once' : b + ' times') : '');
+    return '<div class="hud"><div class="br a"></div><div class="br b"></div>' +
+      '<div class="rate">' + n(conv('vs', d.rate_fpm), UNITS.vs.options[units.vs][1]) + '<span class="unit">' + units.vs + '</span></div>' +
+      '<div class="sub">' + sub + '</div></div>';
   }
 
   // Key in the sim's store (dataStorage.js), shared by the panel and the toolbar pop-up.
@@ -153,7 +155,7 @@ var ButterRender = (function () {
   return {
     UNITS: UNITS, units: units, UNITS_KEY: UNITS_KEY, setUnits: setUnits, setUnitsJson: setUnitsJson, conv: conv,
     worst: worst, when: when, place: place, figures: figures, contacts: contacts,
-    runway: runway, historyItem: historyItem, stripText: stripText, parse: parse
+    runway: runway, historyItem: historyItem, popupHtml: popupHtml, parse: parse
   };
 })();
 

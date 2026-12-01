@@ -1,0 +1,55 @@
+/* Touchdown pop-up, drawn by strip.js in the toolbar view. HUD style: no plate,
+   white type held by a dark halo so it reads over sky, snow and ground alike.
+   The toolbar view is a band at the top centre of the screen (918x162 at 1080p), and nothing
+   drawn outside it shows. So the size is taken from the band's own height (vh here is the band,
+   not the screen): the pop-up always fits it, at any resolution or UI scale. */
+#butter-pop {
+  --p-ink: #f1f3f5;
+  --p-halo: 0 0 2px rgba(0, 0, 0, 0.95), 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 0.6em rgba(0, 0, 0, 0.6);
+  --p-edge: 0.6em;             /* distance from the band's bottom */
+  /* Motion. Entry: brackets close in, then the rate, then the G line. Nothing moves while shown.
+     Exit: shorter and together. Fixed delays (no calc), in case Coherent lacks calc in transitions. */
+  --p-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --p-lock-ms: 240ms;
+  --p-text-ms: 200ms;
+  --p-out-ms: 140ms;
+  --p-step-1: 60ms;
+  --p-step-2: 120ms;
+  --p-lock-from: 0.45em;
+  --p-lock-from-neg: -0.45em;
+  --p-rise: 0.3em;
+
+  position: fixed; z-index: 1000; pointer-events: none;
+  left: 0; right: 0; bottom: var(--p-edge); text-align: center;   /* centred, under the toolbar buttons */
+  color: var(--p-ink); font-variant-numeric: tabular-nums lining-nums;
+  font-size: 12.3vh;           /* 20px on the 162px band at 1080p; the pop-up is ~0.6 of the band */
+}
+
+#butter-pop .hud { display: inline-block; position: relative; text-align: left; padding: 0.2em 0.3em;
+  text-shadow: var(--p-halo); white-space: nowrap; }
+#butter-pop .rate { font-size: 2.8em; font-weight: 600; line-height: 1; }
+#butter-pop .rate .unit { opacity: 0.8; font-size: 0.36em; margin-left: 0.25em; font-weight: 500; }
+#butter-pop .sub { margin-top: 0.3em; font-size: 1.1em; font-weight: 600; }
+#butter-pop .sub .dot { margin: 0 0.5em; opacity: 0.6; }
+#butter-pop .br { position: absolute; width: 0.7em; height: 0.7em; border: 0 solid rgba(255, 255, 255, 0.9); }
+#butter-pop .br.a { top: -0.4em; left: -0.6em; border-width: 2px 0 0 2px; box-shadow: -1px -1px 0 rgba(0, 0, 0, 0.5); }
+#butter-pop .br.b { bottom: -0.4em; right: -0.6em; border-width: 0 2px 2px 0; box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5); }
+
+/* Hidden: where each part starts, and where it returns on exit. */
+#butter-pop .br, #butter-pop .rate, #butter-pop .sub { opacity: 0;
+  transition: opacity var(--p-out-ms) ease, transform var(--p-out-ms) ease; }
+#butter-pop .br.a { transform: translate(var(--p-lock-from-neg), var(--p-lock-from-neg)); }
+#butter-pop .br.b { transform: translate(var(--p-lock-from), var(--p-lock-from)); }
+#butter-pop .rate, #butter-pop .sub { transform: translateY(var(--p-rise)); }
+
+/* Shown: brackets lock on, then the rate, then the G line. */
+#butter-pop.on .br, #butter-pop.on .rate, #butter-pop.on .sub { opacity: 1; transform: none; }
+#butter-pop.on .br { transition: opacity var(--p-lock-ms) var(--p-ease-out), transform var(--p-lock-ms) var(--p-ease-out); }
+#butter-pop.on .rate { transition: opacity var(--p-text-ms) var(--p-ease-out) var(--p-step-1),
+  transform var(--p-text-ms) var(--p-ease-out) var(--p-step-1); }
+#butter-pop.on .sub { transition: opacity var(--p-text-ms) var(--p-ease-out) var(--p-step-2),
+  transform var(--p-text-ms) var(--p-ease-out) var(--p-step-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  #butter-pop .br.a, #butter-pop .br.b, #butter-pop .rate, #butter-pop .sub { transform: none; }
+}

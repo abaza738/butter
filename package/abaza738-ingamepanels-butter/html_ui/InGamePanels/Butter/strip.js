@@ -1,25 +1,39 @@
 // Runs inside the toolbar view, injected by Butter's toolbar icon (parallel42
-// msfs-toolbar-interop technique), so the strip shows from flight load without
-// the panel open. The strip is a native sim tooltip.
+// msfs-toolbar-interop technique), so the pop-up shows from flight load without
+// the panel open. The pop-up is our own element (popup.css) in this view.
 (function () {
   if (window.butterStrip) return;
   window.butterStrip = true;
 
-  var NAME = 'BUTTER_STRIP';
   var SHOW_MS = 8000;
-  var bus = null, hideTimer = null;
+  var bus = null, hideTimer = null, pop = null;
+
+  function element() {
+    if (pop) return pop;
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = '/InGamePanels/Butter/popup.css';
+    document.head.appendChild(css);
+    pop = document.createElement('div');
+    pop.id = 'butter-pop';
+    document.body.appendChild(pop);
+    // The pop-up can only cover this view. If it shows clipped, this says how big the view is.
+    console.log('[Butter] toolbar view ' + window.innerWidth + 'x' + window.innerHeight);
+    return pop;
+  }
 
   function show(raw) {
     try {
       // Read each time so a unit changed in the panel applies to the next landing.
       if (typeof GetStoredData === 'function') ButterRender.setUnitsJson(GetStoredData(ButterRender.UNITS_KEY));
-      Coherent.trigger('HIDE_TOOLTIP', NAME);
-      // ponytail: position units unverified; 490,90 lands top-left in 2024, tune if wanted.
-      Coherent.trigger('SHOW_TOOLTIP', NAME, ButterRender.stripText(ButterRender.parse(raw)), 490, 90, SHOW_MS);
-      // The last argument doesn't hide it in 2024; hide it ourselves.
+      var el = element();
+      el.classList.remove('on');
+      el.innerHTML = ButterRender.popupHtml(ButterRender.parse(raw));
+      void el.offsetWidth; // commit the hidden state so the entry runs, also on a repeat
+      el.classList.add('on');
       clearTimeout(hideTimer);
-      hideTimer = setTimeout(function () { Coherent.trigger('HIDE_TOOLTIP', NAME); }, SHOW_MS);
-    } catch (e) { console.error('[Butter] strip: ' + e); }
+      hideTimer = setTimeout(function () { el.classList.remove('on'); }, SHOW_MS);
+    } catch (e) { console.error('[Butter] pop-up: ' + e); }
   }
 
   function start() {

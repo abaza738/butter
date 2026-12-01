@@ -27,8 +27,11 @@ const item = R.historyItem(l, 0);
 assert(item.includes('1.18 G') && item.includes('142 fpm'));
 assert(item.includes('Test &quot;quoted&quot;'), 'title escaped');
 
-assert.strictEqual(R.stripText({ g: 1.42, rate_fpm: 182.4, bounces: 1 }), '1.42 G  ·  182 fpm  ·  bounced ×1');
-assert.strictEqual(R.stripText({ g: 1.1, rate_fpm: 90, bounces: 0 }), '1.10 G  ·  90 fpm');
+// Pop-up: rate, unit and G line; bounces only when there were some.
+const pop1 = R.popupHtml({ g: 1.42, rate_fpm: 182.4, bounces: 1 });
+assert(pop1.includes('>182<span class="unit">fpm</span>') && pop1.includes('1.42 G') && pop1.includes('Bounced once'), pop1);
+assert(R.popupHtml({ g: 1.1, rate_fpm: 90, bounces: 3 }).includes('Bounced 3 times'));
+assert(!R.popupHtml({ g: 1.1, rate_fpm: 90, bounces: 0 }).includes('Bounced'));
 
 // Chosen units: converted values and labels, then back to the defaults.
 R.setUnits({ vs: 'm/s', speed: 'km/h', dist: 'm', weight: 'lb', bogus: 'x' });
@@ -36,7 +39,7 @@ const metric = R.figures(l);
 assert(metric.includes('Headwind</span><span>17 km/h'), metric);
 assert(metric.includes('132277 lb'), metric);
 assert(!/ kt| ft| kg/.test(metric), metric);
-assert.strictEqual(R.stripText({ g: 1.1, rate_fpm: 200, bounces: 0 }), '1.10 G  ·  1.0 m/s');
+assert(R.popupHtml({ g: 1.1, rate_fpm: 200, bounces: 0 }).includes('>1.0<span class="unit">m/s</span>'));
 const off = Object.assign({}, l, { contacts: [Object.assign({}, l.contacts[0], { centreline_offset_ft: 1.5 })] });
 assert(R.figures(off).includes('0.5 m right'), 'metric centreline keeps a decimal');
 R.setUnits({ vs: 'fpm', speed: 'kt', dist: 'ft', weight: 'kg' });
