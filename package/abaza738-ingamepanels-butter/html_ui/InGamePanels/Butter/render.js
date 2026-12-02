@@ -144,6 +144,8 @@ var ButterRender = (function () {
   // Key in the sim's store (dataStorage.js), shared by the panel and the toolbar pop-up.
   // Callers read and write it; this file only parses.
   var UNITS_KEY = 'BUTTER_UNITS';
+  // 'off' hides the touchdown pop-up; anything else shows it.
+  var POPUP_KEY = 'BUTTER_POPUP';
   function setUnitsJson(s) {
     try { setUnits(JSON.parse(s || '{}')); } catch (e) { console.error('[Butter] units: ' + e); }
     return units;
@@ -153,7 +155,7 @@ var ButterRender = (function () {
   function parse(raw) { return JSON.parse(String(raw).replace(/\0+$/, '')); }
 
   return {
-    UNITS: UNITS, units: units, UNITS_KEY: UNITS_KEY, setUnits: setUnits, setUnitsJson: setUnitsJson, conv: conv,
+    UNITS: UNITS, units: units, UNITS_KEY: UNITS_KEY, POPUP_KEY: POPUP_KEY, setUnits: setUnits, setUnitsJson: setUnitsJson, conv: conv,
     worst: worst, when: when, place: place, figures: figures, contacts: contacts,
     runway: runway, historyItem: historyItem, popupHtml: popupHtml, parse: parse
   };

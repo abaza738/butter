@@ -58,6 +58,13 @@ class IngamePanelButter extends TemplateElement {
       try { SetStoredData(ButterRender.UNITS_KEY, JSON.stringify(ButterRender.units)); }
       catch (err) { console.error('[Butter] units not saved: ' + err); }
     });
+    this.$('popup').addEventListener('click', function (e) {
+      var v = e.target.getAttribute('data-popup');
+      if (!v) return;
+      try { SetStoredData(ButterRender.POPUP_KEY, v); }
+      catch (err) { console.error('[Butter] pop-up setting not saved: ' + err); }
+      self.renderSettings();
+    });
     this.$('history-more').addEventListener('click', function () { self.requestHistory(self.history.length); });
 
     this.bus = RegisterViewListener('JS_LISTENER_COMM_BUS', function () {
@@ -139,6 +146,9 @@ class IngamePanelButter extends TemplateElement {
       h += '</div></div>';
     }
     this.$('units').innerHTML = h;
+    var off = typeof GetStoredData === 'function' && GetStoredData(ButterRender.POPUP_KEY) === 'off';
+    var c = this.$('popup').children;
+    for (var i = 0; i < c.length; i++) c[i].classList.toggle('active', (c[i].getAttribute('data-popup') === 'off') === off);
   }
 
   renderHistory() {

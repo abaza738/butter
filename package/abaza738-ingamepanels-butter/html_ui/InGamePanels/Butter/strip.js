@@ -24,8 +24,11 @@
 
   function show(raw) {
     try {
-      // Read each time so a unit changed in the panel applies to the next landing.
-      if (typeof GetStoredData === 'function') ButterRender.setUnitsJson(GetStoredData(ButterRender.UNITS_KEY));
+      // Read each time so a setting changed in the panel applies to the next landing.
+      if (typeof GetStoredData === 'function') {
+        if (GetStoredData(ButterRender.POPUP_KEY) === 'off') return;
+        ButterRender.setUnitsJson(GetStoredData(ButterRender.UNITS_KEY));
+      }
       var el = element();
       el.classList.remove('on');
       el.innerHTML = ButterRender.popupHtml(ButterRender.parse(raw));
