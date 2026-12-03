@@ -25,7 +25,13 @@ On the Microsoft Store version, that folder is under the sim's `LocalCache` fold
 
 ## Data
 
-Landings are saved to `landings.jsonl` in the `work` folder inside the folder above, one JSON object per line.
+Landings are saved to:
+
+```
+%APPDATA%\Microsoft Flight Simulator 2024\WASM\MSFS2020\abaza738-ingamepanels-butter\work\landings.jsonl
+```
+
+On the Microsoft Store version, the `WASM` folder is under the sim's `LocalCache` folder instead.
 
 Units are in the field names (`rate_fpm`, `weight_kg`, ...). Positive values mean:
 
